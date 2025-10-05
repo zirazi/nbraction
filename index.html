@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Problèmes de Mathématiques</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Comic+Neue&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Comic Sans MS", "Comic Neue", cursive, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 15px;
+        overflow: hidden;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        max-width: 1400px;
+        width: 100%;
+        margin: 0 auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        height: calc(100vh - 30px);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .home-title {
+        color: #667eea;
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 2.2em;
+      }
+
+      .home-screen {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        flex: 1;
+      }
+
+      .home-screen.hidden {
+        display: none;
+      }
+
+      .category-selection {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 20px;
+        max-width: 900px;
+        width: 100%;
+      }
+
+      .category-btn {
+        padding: 40px 20px;
+        font-size: 1.6em;
+        text-align: left;
+        vertical-align: middle;
+        font-family: inherit;
+        background: linear-gradient(135deg, #667eea 0%, #c087f9 100%);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        font-weight: bold;
+      }
+
+      .category-btn .emoji {
+        font-size: 1.4em; /* <-- taille des emojis */
+      }
+
+      .category-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      .game-screen {
+        display: none;
+        flex-direction: column;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      .game-screen.active {
+        display: flex;
+      }
+
+      .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+      }
+
+      .back-btn {
+        padding: 10px 25px;
+        font-size: 1.1em;
+        font-family: inherit;
+        background: #ff6b6b;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: transform 0.2s;
+      }
+
+      .back-btn:hover {
+        transform: scale(1.05);
+      }
+
+      .score-board {
+        background: #f0f4ff;
+        padding: 10px 25px;
+        border-radius: 10px;
+        font-size: 1.2em;
+        color: #667eea;
+        font-weight: bold;
+      }
+
+      .problem-text {
+        font-size: 1.6em;
+        line-height: 1.4;
+        color: #333;
+        padding: 15px;
+        background: #f8f9ff;
+        border-radius: 10px;
+        border-left: 5px solid #667eea;
+        margin-bottom: 15px;
+        margin-top: 0;
+        text-align: center;
+      }
+
+      .problem-question {
+        margin-top: 10px;
+        font-weight: bold;
+        color: #617cf3;
+      }
+
+      .main-workspace {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 20px;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      .workspace {
+        background: #fffef0;
+        border: 3px dashed #ffd700;
+        border-radius: 15px;
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .workspace-title {
+        font-size: 1.2em;
+        color: #ff6b6b;
+        margin-bottom: 12px;
+        text-align: center;
+        font-weight: bold;
+      }
+
+      .counter-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .counter-group {
+        background: white;
+        padding: 12px;
+        border-radius: 10px;
+        border: 2px solid #667eea;
+      }
+
+      .counter-label {
+        font-size: 1em;
+        color: #667eea;
+        margin-bottom: 8px;
+        font-weight: bold;
+        text-align: center;
+      }
+
+      .counter-buttons {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .counter-btn {
+        width: 45px;
+        height: 45px;
+        font-size: 1.6em;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: transform 0.2s;
+        font-family: inherit;
+      }
+
+      .counter-btn.minus {
+        background: #ff6b6b;
+        color: white;
+      }
+
+      .counter-btn.plus {
+        background: #51cf66;
+        color: white;
+      }
+
+      .counter-btn:hover {
+        transform: scale(1.1);
+      }
+
+      .counter-value {
+        font-size: 1.6em;
+        font-weight: bold;
+        color: #667eea;
+        min-width: 35px;
+        text-align: center;
+      }
+
+      .visual-display {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        flex: 1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-start;
+        align-content: flex-start;
+        overflow-y: auto;
+      }
+
+      .item-visual {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .item-icon {
+        font-size: 2.5em;
+      }
+
+      .wheels {
+        display: flex;
+        gap: 3px;
+      }
+
+      .summary {
+        background: #e7f5ff;
+        padding: 12px;
+        border-radius: 10px;
+        margin-top: 12px;
+        font-size: 1.1em;
+        text-align: center;
+        color: #1971c2;
+        font-weight: bold;
+      }
+
+      .answer-section {
+        background: #f8f9ff;
+        padding: 20px;
+        border-radius: 15px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .answer-title {
+        font-size: 1.3em;
+        color: #667eea;
+        margin-bottom: 20px;
+        text-align: center;
+        font-weight: bold;
+      }
+
+      .input-group {
+        margin-bottom: 15px;
+      }
+
+      .input-group label {
+        display: block;
+        font-size: 1.1em;
+        color: #667eea;
+        font-weight: bold;
+        margin-bottom: 8px;
+        text-align: center;
+      }
+
+      .answer-box {
+        width: 100%;
+        padding: 15px;
+        border-radius: 10px;
+        border: 3px solid #667eea;
+        background: white;
+        transition: border-color 0.3s, background-color 0.3s;
+      }
+
+      .answer-box.correct {
+        border-color: #28a745;
+        background-color: #d4edda;
+      }
+
+      .answer-box.incorrect {
+        border-color: #dc3545;
+        background-color: #f8d7da;
+      }
+
+      .input-group input {
+        width: 100%;
+        padding: 0;
+        font-size: 1.4em;
+        font-family: inherit;
+        border: none;
+        text-align: center;
+        background: transparent;
+        outline: none;
+      }
+
+      .submit-btn,
+      .next-btn {
+        width: 100%;
+        padding: 15px;
+        font-size: 1.2em;
+        font-family: inherit;
+        font-weight: bold;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 10px;
+      }
+
+      .submit-btn {
+        background: #4caf50;
+        color: white;
+      }
+
+      .submit-btn:hover {
+        background: #45a049;
+        transform: scale(1.05);
+      }
+
+      .next-btn {
+        background: #2196f3;
+        color: white;
+        display: none;
+      }
+
+      .next-btn:hover {
+        background: #0b7dda;
+        transform: scale(1.05);
+      }
+
+      .final-screen {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        flex: 1;
+      }
+
+      .final-screen.active {
+        display: flex;
+      }
+
+      .final-message {
+        font-size: 2em;
+        text-align: center;
+        color: #667eea;
+        margin-bottom: 30px;
+        padding: 30px;
+        background: #f8f9ff;
+        border-radius: 15px;
+      }
+
+      .restart-btn {
+        padding: 20px 50px;
+        font-size: 1.4em;
+        font-family: inherit;
+        font-weight: bold;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .restart-btn:hover {
+        transform: scale(1.05);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="home-screen" id="homeScreen">
+        <h1 class="home-title">🧮 Problèmes de Mathématiques 🧮</h1>
+        <div class="category-selection">
+          <button class="category-btn" onclick="selectCategory('vehicule')">
+            Niveau 1: <span class="emoji">🏍️</span> Motos et Voitures
+            <span class="emoji">🚗</span>
+          </button>
+          <button class="category-btn" onclick="selectCategory('tricycle')">
+            Niveau 2: <span class="emoji">🚲</span> Tricycles et Vélos
+            <span class="emoji">🚴</span>
+          </button>
+          <button class="category-btn" onclick="selectCategory('chameau')">
+            Niveau 3: <span class="emoji">🐫</span> Chameaux et Dromadaires
+            <span class="emoji">🐪</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="game-screen" id="gameScreen">
+        <div class="top-bar">
+          <button class="back-btn" onclick="goHome()">← Retour</button>
+          <div class="score-board">
+            Score: <span id="score">0</span> / <span id="total">0</span>
+          </div>
+        </div>
+
+        <div id="problemArea"></div>
+      </div>
+
+      <div class="final-screen" id="finalScreen">
+        <div class="final-message" id="finalMessage"></div>
+        <button class="restart-btn" onclick="goHome()">
+          🔄 Retour au menu
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const problems = {
+        tricycle: [
+          {
+            text: "Dans le garage, il y a des tricycles et des vélos. Il y en a 7 en tout. On compte 16 roues.",
+            question: "Combien y a-t-il de tricycles et de vélos ?",
+            label1: "Tricycles (3 roues)",
+            label2: "Vélos (2 roues)",
+            icon1: "🚲",
+            icon2: "🚴",
+            wheels1: 3,
+            wheels2: 2,
+            answer1: 2,
+            answer2: 5,
+          },
+          {
+            text: "Devant la maison, il y a des tricycles et des vélos. Il y en a 5 en tout. On compte 12 roues.",
+            question: "Combien y a-t-il de tricycles et de vélos ?",
+            label1: "Tricycles (3 roues)",
+            label2: "Vélos (2 roues)",
+            icon1: "🚲",
+            icon2: "🚴",
+            wheels1: 3,
+            wheels2: 2,
+            answer1: 2,
+            answer2: 3,
+          },
+          {
+            text: "Sur le parking de l'école, il y a des tricycles et des vélos. Il y en a 8 en tout. On compte 19 roues.",
+            question: "Combien y a-t-il de tricycles et de vélos ?",
+            label1: "Tricycles (3 roues)",
+            label2: "Vélos (2 roues)",
+            icon1: "🚲",
+            icon2: "🚴",
+            wheels1: 3,
+            wheels2: 2,
+            answer1: 3,
+            answer2: 5,
+          },
+          {
+            text: "Dans le parc, il y a des tricycles et des vélos. Il y en a 6 en tout. On compte 14 roues.",
+            question: "Combien y a-t-il de tricycles et de vélos ?",
+            label1: "Tricycles (3 roues)",
+            label2: "Vélos (2 roues)",
+            icon1: "🚲",
+            icon2: "🚴",
+            wheels1: 3,
+            wheels2: 2,
+            answer1: 2,
+            answer2: 4,
+          },
+          {
+            text: "Devant la patinoire, il y a des tricycles et des vélos. Il y en a 9 en tout. On compte 22 roues.",
+            question: "Combien y a-t-il de tricycles et de vélos ?",
+            label1: "Tricycles (3 roues)",
+            label2: "Vélos (2 roues)",
+            icon1: "🚲",
+            icon2: "🚴",
+            wheels1: 3,
+            wheels2: 2,
+            answer1: 4,
+            answer2: 5,
+          },
+          {
+            text: "À la garderie, il y a des tricycles et des vélos. Il y en a 10 en tout. On compte 23 roues.",
+            question: "Combien y a-t-il de tricycles et de vélos ?",
+            label1: "Tricycles (3 roues)",
+            label2: "Vélos (2 roues)",
+            icon1: "🚲",
+            icon2: "🚴",
+            wheels1: 3,
+            wheels2: 2,
+            answer1: 3,
+            answer2: 7,
+          },
+        ],
+        chameau: [
+          {
+            text: "Dans un troupeau composé de chameaux et de dromadaires, on compte 12 têtes et 20 bosses.",
+            question: "Combien y a-t-il de chameaux et de dromadaires ?",
+            label1: "Chameaux (2 bosses)",
+            label2: "Dromadaires (1 bosse)",
+            icon1: "🐫",
+            icon2: "🐪",
+            wheels1: 2,
+            wheels2: 1,
+            wheelLabel: "bosse",
+            answer1: 8,
+            answer2: 4,
+          },
+          {
+            text: "Dans le désert, un groupe compte des chameaux et des dromadaires. Il y a 8 têtes et 13 bosses.",
+            question: "Combien y a-t-il de chameaux et de dromadaires ?",
+            label1: "Chameaux (2 bosses)",
+            label2: "Dromadaires (1 bosse)",
+            icon1: "🐫",
+            icon2: "🐪",
+            wheels1: 2,
+            wheels2: 1,
+            wheelLabel: "bosse",
+            answer1: 5,
+            answer2: 3,
+          },
+          {
+            text: "Dans un zoo, il y a des chameaux et des dromadaires. On compte 10 têtes et 16 bosses.",
+            question: "Combien y a-t-il de chameaux et de dromadaires ?",
+            label1: "Chameaux (2 bosses)",
+            label2: "Dromadaires (1 bosse)",
+            icon1: "🐫",
+            icon2: "🐪",
+            wheels1: 2,
+            wheels2: 1,
+            wheelLabel: "bosse",
+            answer1: 6,
+            answer2: 4,
+          },
+          {
+            text: "Dans une oasis, il y a des chameaux et des dromadaires. On compte 9 têtes et 15 bosses.",
+            question: "Combien y a-t-il de chameaux et de dromadaires ?",
+            label1: "Chameaux (2 bosses)",
+            label2: "Dromadaires (1 bosse)",
+            icon1: "🐫",
+            icon2: "🐪",
+            wheels1: 2,
+            wheels2: 1,
+            wheelLabel: "bosse",
+            answer1: 6,
+            answer2: 3,
+          },
+          {
+            text: "Dans une caravane, il y a des chameaux et des dromadaires. On compte 11 têtes et 18 bosses.",
+            question: "Combien y a-t-il de chameaux et de dromadaires ?",
+            label1: "Chameaux (2 bosses)",
+            label2: "Dromadaires (1 bosse)",
+            icon1: "🐫",
+            icon2: "🐪",
+            wheels1: 2,
+            wheels2: 1,
+            wheelLabel: "bosse",
+            answer1: 7,
+            answer2: 4,
+          },
+          {
+            text: "Dans un parc animalier, il y a des chameaux et des dromadaires. On compte 7 têtes et 11 bosses.",
+            question: "Combien y a-t-il de chameaux et de dromadaires ?",
+            label1: "Chameaux (2 bosses)",
+            label2: "Dromadaires (1 bosse)",
+            icon1: "🐫",
+            icon2: "🐪",
+            wheels1: 2,
+            wheels2: 1,
+            wheelLabel: "bosse",
+            answer1: 4,
+            answer2: 3,
+          },
+        ],
+        vehicule: [
+          {
+            text: "Dans le garage, il y a des motos et des voitures. Il y en a 7 en tout. On compte 18 roues.",
+            question: "Combien y a-t-il de motos et de voitures ?",
+            label1: "Motos (2 roues)",
+            label2: "Voitures (4 roues)",
+            icon1: "🏍️",
+            icon2: "🚗",
+            wheels1: 2,
+            wheels2: 4,
+            answer1: 5,
+            answer2: 2,
+          },
+          {
+            text: "Dans la rue, il y a des motos et des voitures. Il y en a 6 en tout. On compte 16 roues.",
+            question: "Combien y a-t-il de motos et de voitures ?",
+            label1: "Motos (2 roues)",
+            label2: "Voitures (4 roues)",
+            icon1: "🏍️",
+            icon2: "🚗",
+            wheels1: 2,
+            wheels2: 4,
+            answer1: 4,
+            answer2: 2,
+          },
+          {
+            text: "Sur le parking, il y a des motos et des voitures. Il y en a 5 en tout. On compte 14 roues.",
+            question: "Combien y a-t-il de motos et de voitures ?",
+            label1: "Motos (2 roues)",
+            label2: "Voitures (4 roues)",
+            icon1: "🏍️",
+            icon2: "🚗",
+            wheels1: 2,
+            wheels2: 4,
+            answer1: 3,
+            answer2: 2,
+          },
+          {
+            text: "Devant le magasin, il y a des motos et des voitures. Il y en a 8 en tout. On compte 22 roues.",
+            question: "Combien y a-t-il de motos et de voitures ?",
+            label1: "Motos (2 roues)",
+            label2: "Voitures (4 roues)",
+            icon1: "🏍️",
+            icon2: "🚗",
+            wheels1: 2,
+            wheels2: 4,
+            answer1: 5,
+            answer2: 3,
+          },
+          {
+            text: "Dans le quartier, il y a des motos et des voitures. Il y en a 7 en tout. On compte 20 roues.",
+            question: "Combien y a-t-il de motos et de voitures ?",
+            label1: "Motos (2 roues)",
+            label2: "Voitures (4 roues)",
+            icon1: "🏍️",
+            icon2: "🚗",
+            wheels1: 2,
+            wheels2: 4,
+            answer1: 4,
+            answer2: 3,
+          },
+          {
+            text: "Sur la place, il y a des motos et des voitures. Il y en a 6 en tout. On compte 18 roues.",
+            question: "Combien y a-t-il de motos et de voitures ?",
+            label1: "Motos (2 roues)",
+            label2: "Voitures (4 roues)",
+            icon1: "🏍️",
+            icon2: "🚗",
+            wheels1: 2,
+            wheels2: 4,
+            answer1: 3,
+            answer2: 3,
+          },
+        ],
+      };
+
+      function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+      }
+
+      let currentProblems = []; // tableau pour stocker les problèmes mélangés
+
+      let currentCategory = null;
+      let currentProblemIndex = 0;
+      let score = 0;
+      let totalAttempts = 0;
+      let count1 = 0;
+      let count2 = 0;
+
+      function selectCategory(category) {
+        currentCategory = category;
+        currentProblemIndex = 0;
+        score = 0;
+        totalAttempts = 0;
+        updateScore();
+
+        // Mélange les problèmes à chaque sélection de catégorie
+        currentProblems = shuffleArray([...problems[category]]);
+
+        document.getElementById("homeScreen").classList.add("hidden");
+        document.getElementById("gameScreen").classList.add("active");
+
+        showProblem();
+      }
+
+      function goHome() {
+        document.getElementById("homeScreen").classList.remove("hidden");
+        document.getElementById("gameScreen").classList.remove("active");
+        document.getElementById("finalScreen").classList.remove("active");
+
+        currentCategory = null;
+        currentProblemIndex = 0;
+        score = 0;
+        totalAttempts = 0;
+        count1 = 0;
+        count2 = 0;
+        updateScore();
+      }
+
+      function showProblem() {
+        if (currentProblemIndex >= currentProblems.length) {
+          showFinalScore();
+          return;
+        }
+
+        count1 = 0;
+        count2 = 0;
+
+        const problem = currentProblems[currentProblemIndex];
+        const problemArea = document.getElementById("problemArea");
+        const wheelLabel = problem.wheelLabel || "roue";
+
+        problemArea.innerHTML = `
+                <div class="problem-text">
+                    ${problem.text}
+                    <div class="problem-question">${problem.question}</div>
+                </div>
+                
+                <div class="main-workspace">
+                    <div class="workspace">
+                                                
+                        <div class="counter-controls">
+                            <div class="counter-group">
+                                <div class="counter-label">${problem.icon1} ${problem.label1}</div>
+                                <div class="counter-buttons">
+                                    <button class="counter-btn minus" onclick="updateCount(1, -1)">−</button>
+                                    <div class="counter-value" id="count1">0</div>
+                                    <button class="counter-btn plus" onclick="updateCount(1, 1)">+</button>
+                                </div>
+                            </div>
+                            
+                            <div class="counter-group">
+                                <div class="counter-label">${problem.icon2} ${problem.label2}</div>
+                                <div class="counter-buttons">
+                                    <button class="counter-btn minus" onclick="updateCount(2, -1)">−</button>
+                                    <div class="counter-value" id="count2">0</div>
+                                    <button class="counter-btn plus" onclick="updateCount(2, 1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="visual-display" id="visualDisplay"></div>
+                        
+                        <div class="summary" id="summary">
+                            Total: 0 véhicules | 0 ${wheelLabel}s
+                        </div>
+                    </div>
+                    
+                    <div class="answer-section">
+                        <div>
+                            <div class="answer-title">✍️ Ta réponse</div>
+                            
+                            <div class="input-group">
+                                <label>${problem.label1}:</label>
+                                <div class="answer-box" id="box1">
+                                    <input type="number" id="answer1" min="0">
+                                </div>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label>${problem.label2}:</label>
+                                <div class="answer-box" id="box2">
+                                    <input type="number" id="answer2" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <button class="submit-btn" onclick="checkAnswer()">✓ Vérifier</button>
+                            <button class="next-btn" onclick="nextProblem()">→ Suivant</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        updateVisual();
+      }
+
+      function updateCount(item, change) {
+        if (item === 1) {
+          count1 = Math.max(0, count1 + change);
+          document.getElementById("count1").textContent = count1;
+        } else {
+          count2 = Math.max(0, count2 + change);
+          document.getElementById("count2").textContent = count2;
+        }
+        updateVisual();
+      }
+
+      function updateVisual() {
+        const problem = currentProblems[currentProblemIndex];
+        const visualDisplay = document.getElementById("visualDisplay");
+        const wheelIcon = problem.wheelLabel === "bosse" ? "🏔️" : "⚫";
+        const wheelLabel = problem.wheelLabel || "roue";
+        const itemLabel = problem.wheelLabel === "bosse" ? "tête" : "véhicule";
+
+        let html = "";
+
+        for (let i = 0; i < count1; i++) {
+          html += `
+                    <div class="item-visual">
+                        <div class="item-icon">${problem.icon1}</div>
+                        <div class="wheels">
+                            ${wheelIcon.repeat(problem.wheels1)}
+                        </div>
+                    </div>
+                `;
+        }
+
+        for (let i = 0; i < count2; i++) {
+          html += `
+                    <div class="item-visual">
+                        <div class="item-icon">${problem.icon2}</div>
+                        <div class="wheels">
+                            ${wheelIcon.repeat(problem.wheels2)}
+                        </div>
+                    </div>
+                `;
+        }
+
+        visualDisplay.innerHTML = html;
+
+        const totalItems = count1 + count2;
+        const totalWheels = count1 * problem.wheels1 + count2 * problem.wheels2;
+
+        document.getElementById(
+          "summary"
+        ).textContent = `Total: ${totalItems} ${itemLabel}${
+          totalItems > 1 ? "s" : ""
+        } | ${totalWheels} ${wheelLabel}${totalWheels > 1 ? "s" : ""}`;
+      }
+
+      function checkAnswer() {
+        const problem = currentProblems[currentProblemIndex];
+        const answer1 = parseInt(document.getElementById("answer1").value);
+        const answer2 = parseInt(document.getElementById("answer2").value);
+        const box1 = document.getElementById("box1");
+        const box2 = document.getElementById("box2");
+
+        totalAttempts++;
+        updateScore();
+
+        let isCorrect = true;
+
+        if (answer1 === problem.answer1) {
+          box1.classList.add("correct");
+          box1.classList.remove("incorrect");
+        } else {
+          box1.classList.add("incorrect");
+          box1.classList.remove("correct");
+          isCorrect = false;
+        }
+
+        if (answer2 === problem.answer2) {
+          box2.classList.add("correct");
+          box2.classList.remove("incorrect");
+        } else {
+          box2.classList.add("incorrect");
+          box2.classList.remove("correct");
+          isCorrect = false;
+        }
+
+        if (isCorrect) {
+          score++;
+          updateScore();
+          document.querySelector(".submit-btn").style.display = "none";
+          document.querySelector(".next-btn").style.display = "block";
+          document
+            .querySelectorAll("input")
+            .forEach((input) => (input.disabled = true));
+        }
+      }
+
+      function nextProblem() {
+        currentProblemIndex++;
+        showProblem();
+      }
+
+      function updateScore() {
+        document.getElementById("score").textContent = score;
+        document.getElementById("total").textContent = totalAttempts;
+      }
+
+      function showFinalScore() {
+        document.getElementById("gameScreen").classList.remove("active");
+        document.getElementById("finalScreen").classList.add("active");
+
+        const percentage = Math.round((score / totalAttempts) * 100);
+        let message = "";
+
+        if (percentage === 100) {
+          message = "🏆 Parfait ! Tu es un champion !";
+        } else if (percentage >= 70) {
+          message = "👏 Très bien ! Continue comme ça !";
+        } else if (percentage >= 50) {
+          message = "👍 Pas mal ! Tu peux encore t'améliorer !";
+        } else {
+          message = "💪 Continue à t'entraîner !";
+        }
+
+        document.getElementById("finalMessage").innerHTML = `
+                ${message}<br><br>
+                Score final: ${score} / ${totalAttempts} (${percentage}%)
+            `;
+      }
+    </script>
+  </body>
+</html>
